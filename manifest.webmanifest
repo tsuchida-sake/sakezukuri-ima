@@ -1,0 +1,19 @@
+{
+ "name": "酒造りのいま",
+ "short_name": "酒造りのいま",
+ "display": "standalone",
+ "background_color": "#FBF6EC",
+ "theme_color": "#FBF6EC",
+ "icons": [
+  {
+   "src": "icon-180.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  }
+ ]
+}
