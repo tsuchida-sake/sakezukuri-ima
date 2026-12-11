@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-llrkN01Mkic8kg7yjM1FKBMIANmk2vJwL1an8EOl+Tk='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-MF2n+gc352qXJL/DTgRx3a0IhtM/7I7+x8h9FzgQ/CA='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -37,12 +37,19 @@ li{margin:0 0 8px}
 <div class="box">
 <h2>ホーム画面に追加する</h2>
 <p>このページをホーム画面に追加すると、麹菌の子のアイコンから「酒造りのいま」を開けます。</p>
-<ol>
+<ol id="stepsIos">
 <li>Safari（青いコンパスの絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Safariで開く」を選んでください。</li>
 <li>共有ボタン（四角に上向きの矢印の絵）を押します。見当たらないときは、画面下の「…」を押すと出てきます。</li>
 <li>「ホーム画面に追加」を押します。</li>
 <li>「Webアプリとして開く」が出ていたら、オフにします。</li>
 <li>右上の「追加」を押します。</li>
+</ol>
+<ol id="stepsAndroid" hidden>
+<li>Chrome（赤・黄・緑・青の丸い絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Chromeで開く」（または「ブラウザで開く」）を選んでください。</li>
+<li>右上の「︙」（縦に点が3つ並んだ印）を押します。機種によっては、画面の下にあります。</li>
+<li>「ホーム画面に追加」を押します。</li>
+<li>「インストール」と「ショートカットを作成」の両方が出たときは、「ショートカットを作成」を選びます。</li>
+<li>「追加」を押します。もう一度確かめる画面が出たときは、そこでも「追加」を押します。</li>
 </ol>
 </div>
 <a class="go" id="go" href="#">今すぐ見る</a>
@@ -74,10 +81,24 @@ li{margin:0 0 8px}
   function show(id) {
     ['add', 'opening', 'bad'].forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
   }
+  // 2026-12-11：Android の人には Android 用の手順を出す（iPhone・そのほかは iPhone 用）
+  if (/Android/i.test(navigator.userAgent)) {
+    document.getElementById('stepsIos').hidden = true;
+    document.getElementById('stepsAndroid').hidden = false;
+  }
+  // 2026-12-11：ホーム画面のアイコンから開いたときに # が消えていても開けるよう、正しく開けた ID を控えておく（# に d があればそちらが先）
+  var KEY = 'kura-ima-d', fromStore = false;
+  if (!d && parts.every(function (p) { return p.split('=')[0] !== 'd'; })) {
+    try { d = localStorage.getItem(KEY) || ''; fromStore = !!d; } catch (e) { d = ''; }
+  }
   if (!/^[A-Za-z0-9_-]{20,200}$/.test(d) || !window.crypto || !crypto.subtle || !window.TextEncoder) { show('bad'); return; }
   crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)).then(function (buf) {
     var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-    if (OK.indexOf(hex) < 0) { show('bad'); return; }
+    if (OK.indexOf(hex) < 0) {
+      if (fromStore) { try { localStorage.removeItem(KEY); } catch (e) { /* 消せなくても次も照合で落ちる */ } }
+      show('bad'); return;
+    }
+    try { localStorage.setItem(KEY, d); } catch (e) { /* 控えられなくても、# があれば開ける */ }
     var gas = 'https://script.google.com/macros/s/' + d + '/exec' + (rest.length ? '#' + rest.join('&') : '');
     document.getElementById('go').href = gas;
     document.getElementById('retry').href = gas;
