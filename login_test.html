@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 2026-12-12 酒造りのいま「全画面版」の試作：Google でログインできるかだけを確かめるページ（アプリの中身・鍵は扱わない）。
+     本人選択「全画面版を試作から」。確かめること：iPhone のホーム画面から開いたときに、A（Google のボタン）／B（ページを移る）／C（画面を出さずに）でログインが通るか、
+     閉じて開き直しても記録（localStorage）が残るか。入口のページ（app.html）と同じく manifest は付けない（同じ条件で試すため）。 -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-title" content="ログインの試し">
+<title>ログインの試し（酒造りのいま）</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 16px 40px;background:#FBF6EC;color:#231916;font:16px/1.7 "Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+main{max-width:520px;margin:0 auto}
+h1{margin:0 0 8px;font-size:21px;line-height:1.4}
+.box{margin:0 0 14px;padding:16px;background:#fff;border:1px solid #e4dfd7;border-radius:8px}
+h2{margin:0 0 6px;font-size:17px;line-height:1.4}
+p{margin:0 0 8px;font-size:15px}
+.note{color:#655c56;font-size:14px}
+.st{font-weight:600;word-break:break-all}
+.ok{color:#1f6b35}.ng{color:#a3261b}
+button{min-height:44px;margin:6px 0 0;padding:10px 18px;border:0;border-radius:6px;background:#8a3b12;color:#fff;font:600 16px/1.4 inherit;cursor:pointer}
+button.sub{background:#fff;color:#8a3b12;border:1px solid #8a3b12}
+#gbtn{min-height:44px;margin:6px 0 0}
+ol#log{margin:0;padding:0 0 0 1.4em;font-size:14px;word-break:break-all}
+ol#log li{margin:0 0 4px}
+</style>
+</head>
+<body>
+<main>
+<h1>ログインの試し</h1>
+<p class="note">「酒造りのいま」を画面いっぱいに出す作りに替える前の試しです。Google でログインできるかだけを確かめます。アプリの中身は出ません。</p>
+
+<div class="box">
+<h2>いまの状態</h2>
+<p>開き方：<span id="mode" class="st"></span></p>
+<p>前回の記録：<span id="last" class="st"></span></p>
+</div>
+
+<div class="box">
+<h2>A：Google のボタン</h2>
+<p class="note">下の Google のボタンを押して、アカウントを選んでください。</p>
+<div id="gbtn"></div>
+<p id="stA" class="st" role="status" aria-live="polite"></p>
+</div>
+
+<div class="box">
+<h2>B：Google の画面へ移る</h2>
+<p class="note">Google のログインの画面へ移り、終わるとこのページへ戻ります。</p>
+<button id="goB" type="button">Google の画面へ移る</button>
+<p id="stB" class="st" role="status" aria-live="polite"></p>
+</div>
+
+<div class="box">
+<h2>C：画面を出さずに確かめる</h2>
+<p class="note">A か B で一度ログインしたあとに押してください。Google の画面を出さずに、ログインが通るかを確かめます。</p>
+<button id="goC" type="button">画面を出さずに確かめる</button>
+<p id="stC" class="st" role="status" aria-live="polite"></p>
+</div>
+
+<div class="box">
+<h2>記録</h2>
+<p class="note">試した結果が、新しい順に残ります（この端末の中だけ）。全部試したら、この画面を撮ってください。</p>
+<ol id="log"></ol>
+<button id="clr" class="sub" type="button">記録を消す</button>
+</div>
+</main>
+<script>
+(function () {
+  var CLIENT_ID = '272524605278-3i11hhmu1i6bdu5k7frdt7nu0iievh2l.apps.googleusercontent.com';
+  var HERE = location.origin + location.pathname;
+  var KEY = 'kura_login_test_v1';
+  var $ = function (id) { return document.getElementById(id); };
+
+  function standalone() {
+    return !!(window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+  }
+  var MODE = standalone() ? 'ホーム画面から（アプリの形）' : 'ブラウザ';
+  $('mode').textContent = MODE;
+
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { log: [] }; } catch (e) { return { log: [] }; } }
+  function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* 残せなくても画面には出す */ } }
+  function hhmm(t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2) + ':' + ('0' + d.getSeconds()).slice(-2); }
+  function render() {
+    var s = load();
+    $('last').textContent = s.last ? (hhmm(s.last.at) + ' に ' + s.last.email + '（方法' + s.last.how + '・' + s.last.mode + '）') : 'なし';
+    var ol = $('log'); ol.textContent = '';
+    s.log.slice(0, 30).forEach(function (x) {
+      var li = document.createElement('li');
+      li.textContent = hhmm(x.at) + '｜' + x.how + '｜' + x.mode + '｜' + x.text;
+      ol.appendChild(li);
+    });
+  }
+  function note(how, ok, text, email) {
+    var s = load();
+    s.log.unshift({ at: Date.now(), how: how, mode: MODE, text: (ok ? '通った：' : 'だめ：') + text });
+    s.log = s.log.slice(0, 30);
+    if (ok && email) s.last = { at: Date.now(), how: how, mode: MODE, email: email };
+    save(s); render();
+    var el = $('st' + how);
+    if (el) { el.textContent = (ok ? '通りました：' : 'だめでした：') + text; el.className = 'st ' + (ok ? 'ok' : 'ng'); }
+  }
+  // ID トークン（JWT）の中身を読む（試しなので、署名は確かめない。本番は門番が Google に確かめる）
+  function payload(t) {
+    var p = String(t).split('.')[1] || '';
+    p = p.replace(/-/g, '+').replace(/_/g, '/'); while (p.length % 4) p += '=';
+    var b = atob(p), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(u));
+  }
+  function told(how, tok) {
+    try {
+      var j = payload(tok);
+      if (j.aud !== CLIENT_ID) { note(how, false, '別の窓口の証明でした'); return; }
+      note(how, true, j.email + '（有効 ' + Math.round((j.exp * 1000 - Date.now()) / 60000) + '分）', j.email);
+    } catch (e) { note(how, false, '証明を読めませんでした'); }
+  }
+  function rand() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+
+  // B・C：Google の画面へ移り、ID トークンを # に付けて戻してもらう（静的なページでも受け取れる形）
+  function goGoogle(how, silent) {
+    var nonce = rand(), state = how + '.' + rand();
+    var s = load(); s.pending = { nonce: nonce, state: state, at: Date.now() }; save(s);
+    var q = {
+      client_id: CLIENT_ID, redirect_uri: HERE, response_type: 'id_token', scope: 'openid email',
+      nonce: nonce, state: state, prompt: silent ? 'none' : 'select_account'
+    };
+    var last = s.last && s.last.email;
+    if (silent && last) q.login_hint = last;
+    location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'));
+  }
+  $('goB').addEventListener('click', function () { goGoogle('B', false); });
+  $('goC').addEventListener('click', function () { goGoogle('C', true); });
+  $('clr').addEventListener('click', function () { try { localStorage.removeItem(KEY); } catch (e) {} render(); ['A', 'B', 'C'].forEach(function (h) { $('st' + h).textContent = ''; }); });
+
+  // 戻ってきたとき（# に id_token か error が付いている）
+  (function back() {
+    var h = location.hash.replace(/^#/, '');
+    if (!h) return;
+    var q = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' ')); });
+    if (!q.state && !q.id_token && !q.error) return;
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    var s = load(), pend = s.pending; delete s.pending; save(s);
+    var how = String(q.state || '?').split('.')[0];
+    if (how !== 'B' && how !== 'C') how = 'B';
+    if (!pend || pend.state !== q.state) { note(how, false, '出かけた記録と合いません（別の画面で戻った可能性）'); return; }
+    if (q.error) { note(how, false, 'Google の返事 ' + q.error); return; }
+    try { if (payload(q.id_token).nonce !== pend.nonce) { note(how, false, '合言葉が合いません'); return; } } catch (e) { note(how, false, '証明を読めませんでした'); return; }
+    told(how, q.id_token);
+  })();
+
+  render();
+
+  // A：Google の公式ボタン（Google Identity Services）
+  var gs = document.createElement('script');
+  gs.src = 'https://accounts.google.com/gsi/client'; gs.async = true;
+  gs.onload = function () {
+    try {
+      google.accounts.id.initialize({ client_id: CLIENT_ID, ux_mode: 'popup', auto_select: false, callback: function (r) { told('A', r.credential); } });
+      google.accounts.id.renderButton($('gbtn'), { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', locale: 'ja', width: 260 });
+    } catch (e) { note('A', false, 'ボタンを出せませんでした'); }
+  };
+  gs.onerror = function () { note('A', false, 'Google の部品を読み込めませんでした'); };
+  document.head.appendChild(gs);
+})();
+</script>
+</body>
+</html>
