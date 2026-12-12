@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-MF2n+gc352qXJL/DTgRx3a0IhtM/7I7+x8h9FzgQ/CA='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-UMWJgtEShg0rRhHN7n4488dXJHpY+YUO8DMSX/DJx/g='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -23,6 +23,8 @@ h2{margin:0 0 8px;font-size:18px;line-height:1.4}
 p{margin:0 0 10px;font-size:15px}
 ol{margin:0;padding:0 0 0 1.4em;font-size:15px}
 li{margin:0 0 8px}
+h3{margin:0 0 6px;font-size:16px;line-height:1.4}
+#steps>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #e4dfd7}
 .go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0 0;padding:10px 24px;border-radius:6px;background:#8a3b12;color:#fff;font-weight:600;text-decoration:none}
 .note{color:#655c56;font-size:14px}
 [hidden]{display:none!important}
@@ -36,21 +38,29 @@ li{margin:0 0 8px}
 <section id="add" hidden>
 <div class="box">
 <h2>ホーム画面に追加する</h2>
-<p>このページをホーム画面に追加すると、麹菌の子のアイコンから「酒造りのいま」を開けます。</p>
-<ol id="stepsIos">
+<p>このページをホーム画面に追加すると、麹菌の子のアイコンから「酒造りのいま」を開けます。お使いのスマホに合わせて、下のどちらかの手順で追加してください。</p>
+<div id="steps">
+<div id="stepsIos">
+<h3>iPhone の場合</h3>
+<ol>
 <li>Safari（青いコンパスの絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Safariで開く」を選んでください。</li>
 <li>共有ボタン（四角に上向きの矢印の絵）を押します。見当たらないときは、画面下の「…」を押すと出てきます。</li>
 <li>「ホーム画面に追加」を押します。</li>
 <li>「Webアプリとして開く」が出ていたら、オフにします。</li>
 <li>右上の「追加」を押します。</li>
 </ol>
-<ol id="stepsAndroid" hidden>
+</div>
+<div id="stepsAndroid">
+<h3>Android の場合</h3>
+<ol>
 <li>Chrome（赤・黄・緑・青の丸い絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Chromeで開く」（または「ブラウザで開く」）を選んでください。</li>
 <li>右上の「︙」（縦に点が3つ並んだ印）を押します。機種によっては、画面の下にあります。</li>
 <li>「ホーム画面に追加」を押します。</li>
 <li>「インストール」と「ショートカットを作成」の両方が出たときは、「ショートカットを作成」を選びます。</li>
 <li>「追加」を押します。もう一度確かめる画面が出たときは、そこでも「追加」を押します。</li>
 </ol>
+</div>
+</div>
 </div>
 <a class="go" id="go" href="#">今すぐ見る</a>
 </section>
@@ -81,10 +91,11 @@ li{margin:0 0 8px}
   function show(id) {
     ['add', 'opening', 'bad'].forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
   }
-  // 2026-12-11：Android の人には Android 用の手順を出す（iPhone・そのほかは iPhone 用）
+  // 2026-12-12 本人「配るリンクの案内の文章がiPhone前提だからAndroid向けの文章も入れて」：
+  // iPhone と Android の両方の手順をいつも出す。Android の端末で開いたときだけ、Android の手順を先に並べる。
   if (/Android/i.test(navigator.userAgent)) {
-    document.getElementById('stepsIos').hidden = true;
-    document.getElementById('stepsAndroid').hidden = false;
+    var st = document.getElementById('steps');
+    st.insertBefore(document.getElementById('stepsAndroid'), document.getElementById('stepsIos'));
   }
   // 2026-12-11：ホーム画面のアイコンから開いたときに # が消えていても開けるよう、正しく開けた ID を控えておく（# に d があればそちらが先）
   var KEY = 'kura-ima-d', fromStore = false;
