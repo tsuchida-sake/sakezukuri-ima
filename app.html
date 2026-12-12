@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-UMWJgtEShg0rRhHN7n4488dXJHpY+YUO8DMSX/DJx/g='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'sha256-FozdaLmyIagUXpwh8ELTdD3y1JdXnJQNzRBkNjBxy+Y='; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -70,6 +70,15 @@ h3{margin:0 0 6px;font-size:16px;line-height:1.4}
 <p class="note" id="slow" hidden>開かないときは、<a id="retry" href="#">ここを押してください</a>。</p>
 </section>
 
+<section id="back" hidden>
+<div class="box">
+<p>うまく表示されなかったときは、もう一度開いてください。</p>
+<p>「401」と出るときは、このブラウザで Google にログインしてから開き直してください。</p>
+</div>
+<a class="go" id="again" href="#">もう一度開く</a>
+<p class="note"><a id="old" href="#">いままでの画面で開く</a>（上に Google の青い帯が出ます）</p>
+</section>
+
 <section id="bad" hidden>
 <div class="box">
 <p>このページは、星野から届いたリンクで開いてください。</p>
@@ -80,6 +89,7 @@ h3{margin:0 0 6px;font-size:16px;line-height:1.4}
 </main>
 <script>(function () {
   var OK = ["6308604fba38deb9eebb752ddcf3856a72b06e5cba789615c2c0160a17a129ee"];
+  var SITES = 'https://sites.google.com/view/sakezukuri-ima';
   var parts = location.hash.replace(/^#/, '').split('&').filter(Boolean);
   var d = '', add = false, rest = [];
   parts.forEach(function (p) {
@@ -89,7 +99,7 @@ h3{margin:0 0 6px;font-size:16px;line-height:1.4}
     else rest.push(p);
   });
   function show(id) {
-    ['add', 'opening', 'bad'].forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
+    ['add', 'opening', 'back', 'bad'].forEach(function (s) { document.getElementById(s).hidden = (s !== id); });
   }
   // 2026-12-12 本人「配るリンクの案内の文章がiPhone前提だからAndroid向けの文章も入れて」：
   // iPhone と Android の両方の手順をいつも出す。Android の端末で開いたときだけ、Android の手順を先に並べる。
@@ -111,15 +121,25 @@ h3{margin:0 0 6px;font-size:16px;line-height:1.4}
     }
     try { localStorage.setItem(KEY, d); } catch (e) { /* 控えられなくても、# があれば開ける */ }
     var gas = 'https://script.google.com/macros/s/' + d + '/exec' + (rest.length ? '#' + rest.join('&') : '');
-    document.getElementById('go').href = gas;
-    document.getElementById('retry').href = gas;
+    var dest = rest.length ? gas : SITES;   // 見せ方の指定（#view など）はサイトの枠へ渡せないので、そのときは GAS へ
+    document.getElementById('go').href = dest;
+    document.getElementById('retry').href = dest;
+    document.getElementById('again').href = dest;
+    document.getElementById('old').href = gas;
     if (add) {
       try { history.replaceState(null, '', location.pathname + '#' + ['d=' + d].concat(rest).join('&')); } catch (e) { /* 追加の案内は出す */ }
       show('add');
     } else {
+      // サイトから「戻る」で戻ってきたときは、移らずに逃げ道を出す（そのまま移ると、戻るたびにサイトへ飛ばされる）
+      var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+      if (dest === SITES && nav.type === 'back_forward') { show('back'); return; }
+      window.addEventListener('pageshow', function (e) { if (e.persisted && dest === SITES) show('back'); });
       show('opening');
       setTimeout(function () { document.getElementById('slow').hidden = false; }, 4000);
-      location.replace(gas);
+      // 読み込みの途中で移ると、ブラウザが入口を履歴に残さない（置き換えになる）。読み込みが終わってから移す。
+      // ただし Chrome などは、押さずに移ったページを「戻る」で飛ばすことがあり、戻っても逃げ道が出ないことがある（サイトの下にも逃げ道を置く）。
+      var goNow = function () { if (dest === SITES) location.assign(dest); else location.replace(dest); };
+      if (document.readyState === 'complete') setTimeout(goNow, 0); else window.addEventListener('load', function () { setTimeout(goNow, 0); });
     }
   }, function () { show('bad'); });
 })();</script>
