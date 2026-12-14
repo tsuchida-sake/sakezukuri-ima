@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-title" content="酒造りのいま">
+<title>酒造りのいま</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="icon-512.png" sizes="512x512" type="image/png">
+<style id="shell-css">
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 40px;background:#FBF6EC;color:#231916;font:16px/1.8 "Hiragino Sans","Yu Gothic",system-ui,sans-serif}
+main{max-width:480px;margin:0 auto;text-align:center}
+.ic{display:block;width:112px;height:112px;margin:4vh auto 12px;border-radius:24px;box-shadow:0 2px 8px rgba(35,25,22,.15)}
+h1{margin:0 0 16px;font-size:22px;line-height:1.4}
+.box{margin:0 0 16px;padding:18px 16px;background:#fff;border:1px solid #e4dfd7;border-radius:8px;text-align:left}
+h2{margin:0 0 8px;font-size:18px;line-height:1.4}
+p{margin:0 0 10px;font-size:15px}
+ol{margin:0;padding:0 0 0 1.4em;font-size:15px}
+li{margin:0 0 8px}
+h3{margin:0 0 6px;font-size:16px;line-height:1.4}
+#steps>div+div{margin-top:14px;padding-top:14px;border-top:1px solid #e4dfd7}
+.go{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin:8px 0 0;padding:10px 24px;border:0;border-radius:6px;background:#8a3b12;color:#fff;font:600 16px/1.4 inherit;text-decoration:none;cursor:pointer}
+.note{color:#655c56;font-size:14px}
+.me{word-break:break-all;color:#655c56;font-size:14px}
+.link{margin:8px 0 0;padding:6px 0;border:0;background:none;color:#8a3b12;font:inherit;text-decoration:underline;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<img class="ic" src="icon-512.png" alt="" width="112" height="112">
+<h1>酒造りのいま</h1>
+
+<section id="add" hidden>
+<div class="box">
+<h2>ホーム画面に追加する</h2>
+<p>このページをホーム画面に追加すると、麹菌の子のアイコンから「酒造りのいま」を開けます。お使いのスマホに合わせて、下のどちらかの手順で追加してください。</p>
+<div id="steps">
+<div id="stepsIos">
+<h3>iPhone の場合</h3>
+<ol>
+<li>Safari（青いコンパスの絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Safariで開く」を選んでください。</li>
+<li>共有ボタン（四角に上向きの矢印の絵）を押します。見当たらないときは、画面下の「…」を押すと出てきます。</li>
+<li>「ホーム画面に追加」を押します。</li>
+<li>「Webアプリとして開く」が出ていたら、オフにします。</li>
+<li>右上の「追加」を押します。</li>
+</ol>
+</div>
+<div id="stepsAndroid">
+<h3>Android の場合</h3>
+<ol>
+<li>Chrome（赤・黄・緑・青の丸い絵のアプリ）で開いていることを確かめます。Slack などのアプリの中で開いたときは、メニューから「Chromeで開く」（または「ブラウザで開く」）を選んでください。</li>
+<li>右上の「︙」（縦に点が3つ並んだ印）を押します。機種によっては、画面の下にあります。</li>
+<li>「ホーム画面に追加」を押します。</li>
+<li>「インストール」と「ショートカットを作成」の両方が出たときは、「ショートカットを作成」を選びます。</li>
+<li>「追加」を押します。もう一度確かめる画面が出たときは、そこでも「追加」を押します。</li>
+</ol>
+</div>
+</div>
+</div>
+<a class="go" id="go" href="#">今すぐ見る</a>
+</section>
+
+<section id="opening" hidden>
+<p>開いています…</p>
+<p class="note" id="slow" hidden>開かないときは、<a id="retry" href="#">ここを押してください</a>。</p>
+</section>
+
+<section id="back" hidden>
+<div class="box">
+<p>うまく表示されなかったときは、もう一度開いてください。</p>
+<p>「401」と出るときは、このブラウザで Google にログインしてから開き直してください。</p>
+</div>
+<a class="go" id="again" href="#">もう一度開く</a>
+<p class="note"><a id="old" href="#">いままでの画面で開く</a>（上に Google の青い帯が出ます）</p>
+</section>
+
+<section id="login" hidden>
+<div class="box">
+<h2>Google でログイン</h2>
+<p id="loginMsg"></p>
+<p class="note">許可された Google アカウントで見られます。LINE などのアプリの中で開いたときは、Safari（Android は Chrome）で開き直してください。</p>
+</div>
+<button class="go" id="loginBtn" type="button">Google でログイン</button>
+<p class="note"><a class="toSites" href="#">いままでの画面で開く</a></p>
+</section>
+
+<section id="denied" hidden>
+<div class="box">
+<h2>このアカウントでは開けません</h2>
+<p class="me" id="who"></p>
+<p>見られるようにしてほしいときは、下の「許可を求める」から星野に知らせてください。開いたページでも、同じアカウントで Google にログインしてください。</p>
+</div>
+<a class="go" id="ask" href="#" target="_blank" rel="noopener">許可を求める</a>
+<p><button class="link" id="otherBtn" type="button">別のアカウントでログインする</button></p>
+</section>
+
+<section id="err" hidden>
+<div class="box"><p id="errMsg"></p></div>
+<button class="go" id="retryBtn" type="button">もう一度開く</button>
+<p class="note"><a class="toSites" href="#">いままでの画面で開く</a></p>
+</section>
+
+<section id="bad" hidden>
+<div class="box">
+<p>このページは、星野から届いたリンクで開いてください。</p>
+</div>
+</section>
+
+<noscript><div class="box"><p>このページを開くには、JavaScript を有効にしてください。</p></div></noscript>
+</main>
+<script>(function () {
+  var OK = ["6308604fba38deb9eebb752ddcf3856a72b06e5cba789615c2c0160a17a129ee"];
+  var SITES = 'https://sites.google.com/view/sakezukuri-ima';
+  var KAGI = "https://script.google.com/macros/s/AKfycbwtZnEF3xHY0kwYBvG9ThspIQ-tlSiPE8kPI-fvkdtLsqXWkFSYFto82xlbzn4t4frmIg/exec";
+  var CID = "272524605278-3i11hhmu1i6bdu5k7frdt7nu0iievh2l.apps.googleusercontent.com";
+  var NEW_FOR_ALL = true;
+  var AKEY = 'kura-ima-auth', PKEY = 'kura-ima-pend', BKEY = 'kura-ima-beta', OUTKEY = 'kura-ima-out';
+  var $ = function (id) { return document.getElementById(id); };
+  function lsGet(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 覚えられなくても開く */ } }
+  function parse(h) {
+    return h.split('&').filter(Boolean).map(function (p) { var i = p.indexOf('='); return { k: i < 0 ? p : p.slice(0, i), v: i < 0 ? '' : p.slice(i + 1), p: p }; });
+  }
+  var H = parse(location.hash.replace(/^#/, ''));
+  var has = function (k) { return H.some(function (x) { return x.k === k; }); };
+  // 2026-12-13 全画面版：Google のログインから戻ってきたとき（# に state と id_token か error）。出かける前の # に戻す
+  var back = null;
+  if (has('state') && (has('id_token') || has('error'))) {
+    var pend = lsGet(PKEY); lsSet(PKEY, null);
+    back = { q: {}, pend: pend && typeof pend === 'object' ? pend : null };
+    H.forEach(function (x) { try { back.q[x.k] = decodeURIComponent(x.v.replace(/\+/g, ' ')); } catch (e) { back.q[x.k] = ''; } });
+    var was = back.pend && typeof back.pend.hash === 'string' ? back.pend.hash : '';
+    try { history.replaceState(null, '', location.pathname + (was ? '#' + was : '')); } catch (e) { /* 戻せなくても開く */ }
+    H = parse(was);
+  }
+  var d = '', add = false, beta = null, rest = [];
+  H.forEach(function (x) {
+    if (x.k === 'd') d = x.v;
+    else if (x.k === 'add') add = true;
+    else if (x.k === 'beta') beta = x.v;
+    else rest.push(x.p);
+  });
+  // 端末ごとの切り替え（#beta=1 で全画面版・#beta=0 で元へ）
+  if (beta === '1') lsSet(BKEY, 1); else if (beta === '0') lsSet(BKEY, null);
+  var useNew = !!KAGI && (NEW_FOR_ALL || lsGet(BKEY) === 1 || !!back);
+  function show(id) {
+    ['add', 'opening', 'back', 'bad', 'login', 'denied', 'err'].forEach(function (s) { $(s).hidden = (s !== id); });
+  }
+  // 2026-12-12 本人「配るリンクの案内の文章がiPhone前提だからAndroid向けの文章も入れて」：
+  // iPhone と Android の両方の手順をいつも出す。Android の端末で開いたときだけ、Android の手順を先に並べる。
+  if (/Android/i.test(navigator.userAgent)) {
+    var st = $('steps');
+    st.insertBefore($('stepsAndroid'), $('stepsIos'));
+  }
+  // 2026-12-11：ホーム画面のアイコンから開いたときに # が消えていても開けるよう、正しく開けた ID を控えておく（# に d があればそちらが先）
+  var KEY = 'kura-ima-d', fromStore = false;
+  if (!d && !H.some(function (x) { return x.k === 'd'; })) {
+    try { d = localStorage.getItem(KEY) || ''; fromStore = !!d; } catch (e) { d = ''; }
+  }
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(d) || !window.crypto || !crypto.subtle || !window.TextEncoder) { show('bad'); return; }
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(d)).then(function (buf) {
+    var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    if (OK.indexOf(hex) < 0) {
+      if (fromStore) { try { localStorage.removeItem(KEY); } catch (e) { /* 消せなくても次も照合で落ちる */ } }
+      show('bad'); return;
+    }
+    try { localStorage.setItem(KEY, d); } catch (e) { /* 控えられなくても、# があれば開ける */ }
+    var gasTop = 'https://script.google.com/macros/s/' + d + '/exec';
+    var gas = gasTop + (rest.length ? '#' + rest.join('&') : '');
+    var dest = rest.length ? gas : SITES;   // 見せ方の指定（#view など）はサイトの枠へ渡せないので、そのときは GAS へ
+    var here = location.pathname + '#' + ['d=' + d].concat(rest).join('&');
+    if (beta != null || add) { try { history.replaceState(null, '', add ? location.pathname + '#' + ['d=' + d].concat(rest).join('&') : here); } catch (e) { /* そのまま */ } }
+    Array.prototype.forEach.call(document.querySelectorAll('a.toSites'), function (a) { a.href = SITES; });
+    $('ask').href = gasTop;
+    $('go').href = useNew ? here : dest;
+    $('retry').href = useNew ? SITES : dest;
+    $('again').href = dest;
+    $('old').href = gas;
+    /* ---------------- 全画面版（2026-12-13） ---------------- */
+    function auth() { var a = lsGet(AKEY); return a && typeof a === 'object' ? a : {}; }
+    function rand() { var a = new Uint8Array(16); crypto.getRandomValues(a); return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+    function b64(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+    function jwt(t) { try { return JSON.parse(new TextDecoder().decode(b64(String(t).split('.')[1] || ''))); } catch (e) { return null; } }
+    var going = false;
+    window.addEventListener('pageshow', function (e) { if (e.persisted && going) { going = false; showLogin(''); } });
+
+    /* ---------------- 最新に更新（2026-12-13 本人「アプリとして開いてるとリロード出来ない」→ ボタン＋戻ったときも自動で） ---------------- */
+    // ボタン：「別の日を見る」の右に置く。押すと開き直す（覚えた鍵ですぐ開き、新しい回なら窓口から鍵を取る＝開くときと同じ道）。
+    // 戻ったとき：ホーム画面やほかのアプリから戻るたびに、中身（ima.json）が新しい回になっていれば開き直す。
+    //   まず HEAD で ETag だけ見て（軽い）、違っていたら中身を取って回の印（n）を比べる。確かめるのは1分に1回まで。
+    //   日付の切り替わりはアプリ本体（rollToday）が受け持つので、ここでは見ない。
+    var shown = null, loadedTag = '', checking = false, lastCheck = 0;
+    function reloadNow() {
+      try {   // いま見ている見せ方（断面・こよみ等）と細かさを # に残して開き直す（アプリ本体が # の view・mode を読む）
+        var h = new URLSearchParams(location.hash.replace(/^#/, ''));
+        var v = document.querySelector('[data-view].on'), m = document.querySelector('[data-mode].on');
+        if (v && /^[a-z]+$/.test(v.getAttribute('data-view') || '')) h.set('view', v.getAttribute('data-view'));
+        if (m && /^[a-z]+$/.test(m.getAttribute('data-mode') || '')) h.set('mode', m.getAttribute('data-mode'));
+        history.replaceState(null, '', location.pathname + '#' + h.toString());
+      } catch (e) { /* 残せなくても開き直す */ }
+      location.reload();
+    }
+    function addReload() {
+      if (document.getElementById('reloadBtn')) return;
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'reloadBtn'; b.textContent = '最新に更新';
+      b.addEventListener('click', function () { b.disabled = true; b.textContent = '更新しています…'; reloadNow(); });
+      var day = document.getElementById('dayBtn');
+      if (day && day.parentNode) { b.className = day.className; day.parentNode.insertBefore(b, day.nextSibling); return; }
+      // アプリ本体の作りが変わって「別の日を見る」が無いときは、一番上に置く
+      b.setAttribute('style', 'min-height:36px;padding:0 14px;border:1px solid #D9C9AE;border-radius:999px;background:#fff;color:#4a3b2c;font:600 13px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;cursor:pointer');
+      var bar = document.createElement('div');
+      bar.setAttribute('style', 'max-width:760px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box;display:flex;justify-content:flex-end');
+      bar.appendChild(b);
+      document.body.insertBefore(bar, document.body.firstChild);
+    }
+    function onBack() {
+      if (!shown || checking || document.visibilityState === 'hidden' || Date.now() - lastCheck < 60000) return;
+      lastCheck = Date.now(); checking = true;
+      fetch('ima.json?t=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) return;
+          var tag = r.headers.get('etag') || '';
+          if (tag && tag === shown.tag) return;
+          return fetch('ima.json?t=' + Date.now(), { cache: 'no-store' })
+            .then(function (r2) { return r2.ok ? r2.json() : null; })
+            .then(function (d) {
+              if (!d || typeof d.n !== 'string') return;
+              if (d.n !== shown.n) return reloadNow();
+              shown.tag = tag;
+            });
+        })
+        .catch(function () { /* 通信できないときは、いまの画面のまま */ })
+        .then(function () { checking = false; });
+    }
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) onBack(); });
+
+    /* ---------------- この端末からログアウト（2026-12-14 考え役の攻撃者目線の検査・本人選択「連打と通行証の直し」） ---------------- */
+    // 端末に覚えた通行証・鍵・メールを消す。覚えたメールが無いと、次は Google へ黙って確かめに行かず、ログインのボタンを出す
+    //（共用の端末で、次の人がそのまま見られないように）。通行証そのものを止めるのは、管理の画面で外して入れ直す（鍵の窓口の t）
+    function addLogout() {
+      if (document.getElementById('logoutBtn')) return;
+      var box = document.createElement('div');
+      box.setAttribute('style', 'max-width:760px;margin:0 auto;padding:8px 16px 32px;box-sizing:border-box;text-align:center');
+      var b = document.createElement('button');
+      b.type = 'button'; b.id = 'logoutBtn'; b.textContent = 'この端末からログアウト';
+      b.setAttribute('style', 'min-height:44px;padding:0 12px;border:0;background:none;color:#86725F;font:13px/1.5 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;text-decoration:underline;cursor:pointer');
+      b.addEventListener('click', function () {
+        if (!window.confirm('この端末からログアウトしますか？\n次に開くときは、Google でログインし直します。')) return;
+        lsSet(AKEY, null); lsSet(PKEY, null);
+        try { sessionStorage.setItem(OUTKEY, '1'); } catch (e) { /* 覚えられなくても、ログインの画面は出る */ }
+        location.reload();
+      });
+      box.appendChild(b);
+      document.body.appendChild(box);
+    }
+
+    function startApp() {
+      show('opening');
+      setTimeout(function () { $('slow').hidden = false; }, 8000);
+      fetch('ima.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); loadedTag = r.headers.get('etag') || ''; return r.json(); })
+        .then(function (d1) {
+          if (!d1 || typeof d1.n !== 'string' || typeof d1.iv !== 'string' || typeof d1.ct !== 'string') throw new Error('form');
+          return d1;
+        })
+        .then(function (d1) {
+          if (back) return fromGoogle(d1);
+          var a = auth();
+          if (a.p && a.kc && a.kc.n === d1.n && typeof a.kc.k === 'string') return fromCache(d1, a);
+          if (a.p) return post({ a: 'key', n: d1.n, p: a.p }).then(function (r) { return afterKey(r, d1, false); });
+          trySilent();
+        }, function () { showErr('net'); })
+        .catch(function () { showErr('open'); });
+    }
+
+    // 鍵の窓口へ（本文は JSON・Content-Type は text/plain＝CORS の下見を起こさない形。Cookie は送らない）
+    function post(body) {
+      var ctl = window.AbortController ? new AbortController() : null;
+      var t = setTimeout(function () { if (ctl) ctl.abort(); }, 25000);
+      return fetch(KAGI, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), cache: 'no-store', credentials: 'omit', redirect: 'follow', signal: ctl ? ctl.signal : undefined })
+        .then(function (r) { if (!r.ok) throw new Error('status ' + r.status); return r.json(); })
+        .then(function (j) { clearTimeout(t); return j && typeof j === 'object' ? j : { code: 'retry' }; },
+              function () { clearTimeout(t); return { code: 'net' }; });
+    }
+
+    function afterKey(r, d1, fromLogin) {
+      var a = auth();
+      if (r.code === 'ok' && typeof r.k === 'string') {
+        if (typeof r.p === 'string') a.p = r.p;
+        if (typeof r.e === 'string') a.e = r.e;
+        a.r = r.r; a.kc = { n: d1.n, k: r.k }; delete a.cf;
+        lsSet(AKEY, a);
+        return render(d1, r.k, r.r).catch(function () { var a2 = auth(); delete a2.kc; lsSet(AKEY, a2); showErr('open'); });
+      }
+      if (r.code === 'denied') {
+        delete a.p; delete a.kc; delete a.r; if (typeof r.e === 'string') a.e = r.e; lsSet(AKEY, a);
+        return showDenied(r.e || a.e || '');
+      }
+      if (r.code === 'relogin') {
+        delete a.p; delete a.kc; delete a.r; lsSet(AKEY, a);
+        return fromLogin ? showLogin('again') : trySilent();
+      }
+      showErr('kagi');
+    }
+
+    // 同じ回の鍵を覚えていれば、すぐ開いて、裏で窓口に確かめ直す（外された・通行証が無効なら、閉じて開き直す）
+    function fromCache(d1, a) {
+      return render(d1, a.kc.k, a.r).then(function () {
+        post({ a: 'key', n: d1.n, p: a.p }).then(function (r) {
+          var a2 = auth();
+          if (r.code === 'ok') { if (typeof r.p === 'string') a2.p = r.p; a2.r = r.r; lsSet(AKEY, a2); return; }
+          if (r.code === 'denied' || r.code === 'relogin') { delete a2.p; delete a2.kc; delete a2.r; lsSet(AKEY, a2); location.reload(); }
+        });
+      }, function () {
+        var a2 = auth(); delete a2.kc; lsSet(AKEY, a2);
+        return post({ a: 'key', n: d1.n, p: a.p }).then(function (r) { return afterKey(r, d1, false); });
+      });
+    }
+
+    // 前にログインしたメールがあれば、Google の画面を出さずに確かめる。うまくいかなかったら10分は自動で行かない
+    function trySilent() {
+      var a = auth(), out = false;
+      try { out = sessionStorage.getItem(OUTKEY) === '1'; sessionStorage.removeItem(OUTKEY); } catch (e) { /* 無くてよい */ }
+      if (out) return showLogin('out');
+      if (a.e && !(a.cf && Date.now() - a.cf < 10 * 60000)) return goGoogle(true, false);
+      showLogin('');
+    }
+
+    function goGoogle(silent, pick) {
+      var a = auth(), nonce = rand(), stt = rand();
+      lsSet(PKEY, { nonce: nonce, state: stt, hash: here.split('#')[1] || '', at: Date.now(), silent: !!silent });
+      var redir = location.origin + location.pathname;
+      if (/\/app$/.test(redir)) redir += '.html';
+      var q = { client_id: CID, redirect_uri: redir, response_type: 'id_token', scope: 'openid email', nonce: nonce, state: stt, prompt: silent ? 'none' : 'select_account' };
+      if (a.e && !pick) q.login_hint = a.e;
+      going = true;
+      show('opening');
+      location.assign('https://accounts.google.com/o/oauth2/v2/auth?' + Object.keys(q).map(function (k) { return k + '=' + encodeURIComponent(q[k]); }).join('&'));
+    }
+
+    function fromGoogle(d1) {
+      var p = back.pend, q = back.q, a = auth();
+      if (!p || p.state !== q.state || !(Date.now() - p.at < 15 * 60000)) return showLogin('mismatch');
+      if (q.error || !q.id_token) {
+        if (p.silent) { a.cf = Date.now(); lsSet(AKEY, a); return showLogin(''); }
+        return showLogin('error');
+      }
+      var pl = jwt(q.id_token);
+      if (!pl || pl.nonce !== p.nonce || pl.aud !== CID) return showLogin('mismatch');
+      return post({ a: 'login', n: d1.n, t: q.id_token }).then(function (r) { return afterKey(r, d1, true); });
+    }
+
+    var LOGIN_MSG = {
+      '': 'はじめに一度だけ、Google でログインしてください。次からは、押さなくても開きます。',
+      again: 'もう一度、Google でログインしてください。',
+      error: 'ログインできませんでした。もう一度、下のボタンを押してください。',
+      mismatch: 'ログインの途中で、別の画面に移ったようです。もう一度、下のボタンを押してください。',
+      out: 'この端末からログアウトしました。見るときは、もう一度 Google でログインしてください。'
+    };
+    function showLogin(kind) { going = false; $('loginMsg').textContent = LOGIN_MSG[kind] || LOGIN_MSG['']; show('login'); }
+    function showDenied(e) { going = false; $('who').textContent = e ? 'いまのアカウント：' + e : ''; show('denied'); }
+    var ERR_MSG = {
+      net: '中身を取りに行けませんでした。通信のよい所で、開き直してください。',
+      kagi: '鍵を受け取れませんでした。少し待ってから、開き直してください。',
+      open: '開けませんでした。少し待ってから、開き直してください。'
+    };
+    function showErr(kind) { going = false; $('errMsg').textContent = ERR_MSG[kind] || ERR_MSG.open; show('err'); }
+    $('loginBtn').addEventListener('click', function () { goGoogle(false, false); });
+    $('otherBtn').addEventListener('click', function () { goGoogle(false, true); });
+    $('retryBtn').addEventListener('click', function () { location.reload(); });
+
+    // 鍵で開いて、このページの中身と入れ替える（門番の gas/index.html と同じ取り込み方）
+    function render(d1, k, role) {
+      return crypto.subtle.importKey('raw', b64(k), 'AES-GCM', false, ['decrypt'])
+        .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d1.iv) }, key, b64(d1.ct)); })
+        .then(function (pt) {
+          var doc = new DOMParser().parseFromString(new TextDecoder().decode(pt), 'text/html');
+          var shell = $('shell-css'); if (shell) shell.remove();
+          var vp = doc.querySelector('meta[name=viewport]'), myVp = document.querySelector('meta[name=viewport]');
+          if (vp && myVp) myVp.setAttribute('content', vp.getAttribute('content'));
+          var skip = 'meta[charset],meta[name=viewport],meta[name=robots],meta[name=referrer],meta[name=color-scheme],link[rel=apple-touch-icon],link[rel=icon],link[rel=manifest],meta[name^=apple-mobile-web-app],meta[name=mobile-web-app-capable],meta[http-equiv],base';
+          Array.prototype.slice.call(doc.head.children).forEach(function (el) {
+            if (el.matches(skip)) return;
+            if (el.tagName === 'TITLE') { document.title = el.textContent; return; }
+            document.head.appendChild(document.importNode(el, true));
+          });
+          Array.prototype.forEach.call(doc.documentElement.attributes, function (x) { document.documentElement.setAttribute(x.name, x.value); });
+          Array.prototype.slice.call(document.body.attributes).forEach(function (x) { document.body.removeAttribute(x.name); });
+          Array.prototype.forEach.call(doc.body.attributes, function (x) { document.body.setAttribute(x.name, x.value); });
+          document.body.replaceChildren.apply(document.body, Array.prototype.map.call(doc.body.childNodes, function (n) { return document.importNode(n, true); }));
+          Array.prototype.slice.call(document.body.querySelectorAll('script')).forEach(function (old) {   // 取り込んだ script は動かないので、作り直して動かす
+            var s = document.createElement('script');
+            Array.prototype.forEach.call(old.attributes, function (x) { s.setAttribute(x.name, x.value); });
+            s.textContent = old.textContent;
+            old.replaceWith(s);
+          });
+          // 管理者にだけ、一番上に「見られる人を管理する」（門番の管理の画面を新しいタブで）
+          if (role === 'admin') {
+            var bar = document.createElement('div');
+            bar.setAttribute('style', 'max-width:760px;margin:0 auto;padding:10px 16px 0;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;font:13px/1.5 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#86725F');
+            var note = document.createElement('span');
+            note.textContent = '管理者だけに見えています';
+            var ln = document.createElement('a');
+            ln.href = gasTop + '?page=kanri';
+            ln.target = '_blank';
+            ln.rel = 'noopener';
+            ln.textContent = '見られる人を管理する';
+            ln.setAttribute('style', 'display:inline-flex;align-items:center;min-height:44px;padding:0 16px;box-sizing:border-box;border:1px solid #8a5a2b;border-radius:8px;background:#fff;color:#8a5a2b;font-weight:600;font-size:15px;text-decoration:none');
+            bar.appendChild(note); bar.appendChild(ln);
+            document.body.insertBefore(bar, document.body.firstChild);
+          }
+          // 「最新に更新」のボタンと、戻ったときの確かめ（いま出している回を覚える）
+          shown = { n: d1.n, tag: loadedTag };
+          addReload();
+          addLogout();
+        });
+    }
+
+    /* ---------------- 振り分け（関数と文言を用意してから） ---------------- */
+    if (add) {
+      if (useNew) $('go').addEventListener('click', function (e) { e.preventDefault(); startApp(); });
+      show('add');
+    } else if (useNew) {
+      startApp();
+    } else {
+      // サイトから「戻る」で戻ってきたときは、移らずに逃げ道を出す（そのまま移ると、戻るたびにサイトへ飛ばされる）
+      var nav = (window.performance && performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || {};
+      if (dest === SITES && nav.type === 'back_forward') { show('back'); return; }
+      window.addEventListener('pageshow', function (e) { if (e.persisted && dest === SITES) show('back'); });
+      show('opening');
+      setTimeout(function () { $('slow').hidden = false; }, 4000);
+      // 読み込みの途中で移ると、ブラウザが入口を履歴に残さない（置き換えになる）。読み込みが終わってから移す。
+      // ただし Chrome などは、押さずに移ったページを「戻る」で飛ばすことがあり、戻っても逃げ道が出ないことがある（サイトの下にも逃げ道を置く）。
+      var goNow = function () { if (dest === SITES) location.assign(dest); else location.replace(dest); };
+      if (document.readyState === 'complete') setTimeout(goNow, 0); else window.addEventListener('load', function () { setTimeout(goNow, 0); });
+    }
+  }, function () { show('bad'); });
+})();</script>
+</body>
+</html>
